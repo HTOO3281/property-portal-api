@@ -1,0 +1,171 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  AGENT
+  ADMIN
+}
+
+enum Purpose {
+  SALE
+  RENT
+}
+
+enum PropertyType {
+  CONDO
+  APARTMENT
+  MINI_CONDO
+  LANDED_HOUSE
+  LAND
+  SHOPHOUSE
+  OFFICE
+  WAREHOUSE
+}
+
+enum OwnershipDoc {
+  GRANT
+  PERMIT
+  FORM_7
+  ANCESTRAL
+  CONTRACT
+  OTHER
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FULLY_FURNISHED
+}
+
+enum ListingStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SOLD
+  RENTED
+  EXPIRED
+}
+
+enum VerificationStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportReason {
+  SCAM
+  WRONG_INFO
+  ALREADY_SOLD
+  DUPLICATE
+  OTHER
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  passwordHash      String
+  name              String
+  phone             String
+  viberPhone        String?
+  messengerUsername String?
+  role              Role               @default(USER)
+  agentVerification VerificationStatus @default(NONE)
+  agencyName        String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  listings Listing[]
+  reports  Report[]
+}
+
+model City {
+  id        Int        @id @default(autoincrement())
+  name      String
+  slug      String     @unique
+  townships Township[]
+}
+
+model Township {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String    @unique
+  cityId   Int
+  city     City      @relation(fields: [cityId], references: [id])
+  listings Listing[]
+
+  @@index([cityId])
+}
+
+model Listing {
+  id              String        @id @default(cuid())
+  ownerId         String
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  townshipId      Int
+  township        Township      @relation(fields: [townshipId], references: [id])
+  purpose         Purpose
+  propertyType    PropertyType
+  title           String
+  description     String
+  priceMmk        BigInt
+  priceNegotiable Boolean       @default(false)
+  bedrooms        Int?
+  bathrooms       Int?
+  areaSqft        Int?
+  landWidthFt     Int?
+  landLengthFt    Int?
+  floor           Int?
+  hasLift         Boolean?
+  ownershipDoc    OwnershipDoc?
+  furnishing      Furnishing?
+  advanceMonths   Int?
+  address         String
+  status          ListingStatus @default(PENDING)
+  rejectionReason String?
+  viewCount       Int           @default(0)
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  images  ListingImage[]
+  reports Report[]
+
+  @@index([status, purpose, townshipId])
+  @@index([status, priceMmk])
+  @@index([status, publishedAt])
+  @@index([ownerId])
+}
+
+model ListingImage {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  position  Int
+
+  @@index([listingId, position])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  listingId  String
+  listing    Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId String?
+  reporter   User?        @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  reason     ReportReason
+  note       String?
+  resolved   Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([resolved])
+}

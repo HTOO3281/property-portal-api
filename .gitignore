@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+dev.db
+dev.db-*
+test.db
+test.db-*
+uploads/
+coverage/
+.DS_Store
+*.log
