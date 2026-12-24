@@ -94,7 +94,7 @@ async function createPlaceholderImagePair(
     <rect width="1200" height="800" fill="url(#g)"/>
     <rect x="60" y="60" width="1080" height="680" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
     <text x="600" y="380" font-family="sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle">${safeLabel}</text>
-    <text x="600" y="440" font-family="sans-serif" font-size="24" fill="rgba(255,255,255,0.85)" text-anchor="middle">Myanmar Property Portal</text>
+    <text x="600" y="440" font-family="sans-serif" font-size="24" fill="rgba(255,255,255,0.85)" text-anchor="middle">HTOO Property Portal</text>
   </svg>`;
 
   const buf = Buffer.from(svg);
